@@ -4,6 +4,7 @@
   const nativeRemove = localStorage.removeItem.bind(localStorage);
   const staffKey = "easyops-staff-v1";
   const cleanupKey = "easyops-cleaned-test-data-20260808";
+  const serverUsersKey = "easyops-server-users-hydrated-v1";
   const pending = new Map();
   let syncing = false;
 
@@ -24,6 +25,7 @@
       syncing = true;
       Object.entries(state).forEach(([key, entry]) => nativeSet(key, JSON.stringify(entry.value)));
       nativeSet(staffKey, JSON.stringify(users));
+      sessionStorage.setItem(serverUsersKey, "1");
       nativeSet(cleanupKey, "done");
       sessionStorage.setItem("showroom-order-desk-session", me.id);
       syncing = false;
@@ -32,6 +34,7 @@
       syncing = false;
       sessionStorage.removeItem("showroom-order-desk-session");
       nativeRemove(staffKey);
+      sessionStorage.removeItem(serverUsersKey);
       return false;
     }
   }
@@ -65,6 +68,7 @@
     setStaffCache(users) {
       syncing = true;
       nativeSet(staffKey, JSON.stringify(users));
+      sessionStorage.setItem(serverUsersKey, "1");
       syncing = false;
     },
     async saveUsers(users) {

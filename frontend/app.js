@@ -1470,15 +1470,26 @@ function loadStaff() {
   }
   const savedStaff = parsedStaff
     .filter((person) => {
-      const keep = !retiredStaffIds.has(person.id);
+      const keep = !retiredStaffIds.has(String(person.id || "").toLowerCase());
       if (!keep) migrated = true;
       return keep;
     })
     .map((person) => {
       const normalized = normalizeStaffStructure(person);
-    if (JSON.stringify(normalized) !== JSON.stringify(person)) migrated = true;
-    return normalized;
-  });
+      if (JSON.stringify(normalized) !== JSON.stringify(person)) migrated = true;
+      return normalized;
+    });
+
+  // When the FastAPI bridge has hydrated users, PostgreSQL is authoritative.
+  // Do NOT merge the legacy hard-coded defaultStaff list into the server list:
+  // doing so sends users that do not exist in PostgreSQL back to /api/users/sync
+  // without passwords and causes the whole save to fail with 422.
+  const serverHydrated = sessionStorage.getItem("easyops-server-users-hydrated-v1") === "1";
+  if (serverHydrated) {
+    if (migrated) localStorage.setItem(staffStorageKey, JSON.stringify(savedStaff));
+    return savedStaff;
+  }
+
   const byId = new Map([...defaultStaff, ...savedStaff].map((person) => [person.id, person]));
   const activeStaff = [...byId.values()].filter((person) => !retiredStaffIds.has(person.id));
   if (migrated) localStorage.setItem(staffStorageKey, JSON.stringify(activeStaff));
