@@ -72,6 +72,9 @@
       syncing = false;
     },
     async saveUsers(users) {
+      // Legacy bulk-save kept for backward compatibility. New user management
+      // operations use dedicated CRUD methods below, so an existing user
+      // without a plaintext password can never block a new-user creation.
       const response = await fetch("/api/users/sync", {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -90,6 +93,68 @@
       nativeSet(staffKey, JSON.stringify(safeUsers));
       syncing = false;
       return safeUsers;
+    },
+    async createUser(user) {
+      const response = await fetch("/api/users", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(user)
+      });
+      if (!response.ok) {
+        let message = "Unable to create user";
+        try {
+          const payload = await response.json();
+          message = payload.detail || message;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      return await response.json();
+    },
+    async updateUser(staffId, patch) {
+      const response = await fetch(`/api/users/${encodeURIComponent(staffId)}`, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(patch)
+      });
+      if (!response.ok) {
+        let message = "Unable to update user";
+        try {
+          const payload = await response.json();
+          message = payload.detail || message;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      return await response.json();
+    },
+    async resetUserPassword(staffId, newPassword) {
+      const response = await fetch(`/api/users/${encodeURIComponent(staffId)}/password`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({new_password: newPassword})
+      });
+      if (!response.ok) {
+        let message = "Unable to reset password";
+        try {
+          const payload = await response.json();
+          message = payload.detail || message;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      return await response.json();
+    },
+    async deleteUser(staffId) {
+      const response = await fetch(`/api/users/${encodeURIComponent(staffId)}`, {
+        method: "DELETE"
+      });
+      if (!response.ok) {
+        let message = "Unable to delete user";
+        try {
+          const payload = await response.json();
+          message = payload.detail || message;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      return await response.json();
     },
     hydrate,
     async login(staffId, password) {

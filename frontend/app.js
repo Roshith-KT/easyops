@@ -1,4 +1,4 @@
-﻿const storageKey = "showroom-order-desk-v2";
+const storageKey = "showroom-order-desk-v2";
 const sessionKey = "showroom-order-desk-session";
 const staffStorageKey = "easyops-staff-v1";
 const reportStorageKey = "easyops-system-reports-v1";
@@ -3737,10 +3737,12 @@ async function createUser(event) {
 
   setUserMessage("Creating user...");
   try {
-    // PostgreSQL is authoritative. Do not show success until the API confirms the insert.
-    const savedUsers = await window.EasyOpsServer.saveUsers([...staff, newUser]);
-    staff = savedUsers;
-    nativeStaffCache(savedUsers);
+    // PostgreSQL is authoritative. Create only this user through the dedicated
+    // endpoint; do not send the entire browser user list back to the server.
+    // Existing users never carry plaintext passwords in the browser.
+    const createdUser = await window.EasyOpsServer.createUser(newUser);
+    staff = [...staff, createdUser];
+    nativeStaffCache(staff);
     populateSelects();
     renderUserList();
     render();
@@ -3846,7 +3848,7 @@ function getAccessSummary(person) {
     .join(", ");
 }
 
-function handleAdminPasswordReset(event) {
+async function handleAdminPasswordReset(event) {
   const deleteButton = event.target.closest("[data-delete-user-id]");
   if (deleteButton) {
     deleteStaffUser(deleteButton.dataset.deleteUserId);
@@ -3867,15 +3869,21 @@ function handleAdminPasswordReset(event) {
     }
     const checkedMenus = Array.from(elements.userList.querySelectorAll(`[data-menu-access-user-id="${CSS.escape(userId)}"]:checked`))
       .map((input) => input.value);
-    person.menuAccess = normalizeMenuAccess(checkedMenus, person);
-    if (currentUser?.id === person.id) {
-      currentUser = person;
-      configureSidebarVisibility();
+    const menuAccess = normalizeMenuAccess(checkedMenus, person);
+    try {
+      const updated = await window.EasyOpsServer.updateUser(userId, { menuAccess });
+      staff = staff.map((item) => item.id === userId ? { ...item, ...updated } : item);
+      nativeStaffCache(staff);
+      if (currentUser?.id === person.id) {
+        currentUser = staff.find((item) => item.id === person.id) || currentUser;
+        configureSidebarVisibility();
+      }
+      addEventLog("user-access", `Menu access updated for ${person.name}`, { userId: person.id, userName: person.name });
+      renderUserList();
+      setUserMessage(`Menu access updated for ${person.name}.`);
+    } catch (error) {
+      setUserMessage(error.message || "Unable to save menu access.", true);
     }
-    persistStaff();
-    addEventLog("user-access", `Menu access updated for ${person.name}`, { userId: person.id, userName: person.name });
-    renderUserList();
-    setUserMessage(`Menu access updated for ${person.name}.`);
     return;
   }
 
@@ -3893,14 +3901,20 @@ function handleAdminPasswordReset(event) {
     }
     const checkedDepartments = Array.from(elements.userList.querySelectorAll(`[data-access-department-user-id="${CSS.escape(userId)}"]:checked`))
       .map((input) => input.value);
-    person.accessDepartments = normalizeAccessDepartments(checkedDepartments, person.department, person.admin);
-    if (currentUser?.id === person.id) currentUser = person;
-    persistStaff();
-    addEventLog("user-access", `Department access updated for ${person.name}`, { userId: person.id, userName: person.name });
-    populateSelects();
-    renderUserList();
-    render();
-    setUserMessage(`Department access updated for ${person.name}.`);
+    const accessDepartments = normalizeAccessDepartments(checkedDepartments, person.department, person.admin);
+    try {
+      const updated = await window.EasyOpsServer.updateUser(userId, { accessDepartments });
+      staff = staff.map((item) => item.id === userId ? { ...item, ...updated } : item);
+      nativeStaffCache(staff);
+      if (currentUser?.id === person.id) currentUser = staff.find((item) => item.id === person.id) || currentUser;
+      addEventLog("user-access", `Department access updated for ${person.name}`, { userId: person.id, userName: person.name });
+      populateSelects();
+      renderUserList();
+      render();
+      setUserMessage(`Department access updated for ${person.name}.`);
+    } catch (error) {
+      setUserMessage(error.message || "Unable to save department access.", true);
+    }
     return;
   }
 
@@ -3913,11 +3927,17 @@ function handleAdminPasswordReset(event) {
       setUserMessage("User not found.", true);
       return;
     }
-    person.phone = input?.value.trim() || "";
-    if (currentUser?.id === person.id) currentUser = person;
-    persistStaff();
-    renderUserList();
-    setUserMessage(`Mobile number updated for ${person.name}.`);
+    const phone = input?.value.trim() || "";
+    try {
+      const updated = await window.EasyOpsServer.updateUser(userId, { phone });
+      staff = staff.map((item) => item.id === userId ? { ...item, ...updated } : item);
+      nativeStaffCache(staff);
+      if (currentUser?.id === person.id) currentUser = staff.find((item) => item.id === person.id) || currentUser;
+      renderUserList();
+      setUserMessage(`Mobile number updated for ${person.name}.`);
+    } catch (error) {
+      setUserMessage(error.message || "Unable to save mobile number.", true);
+    }
     return;
   }
 
@@ -3935,16 +3955,9 @@ function handleAdminPasswordReset(event) {
     setUserMessage("User not found.", true);
     return;
   }
-  person.password = nextPassword;
-  if (currentUser?.id === person.id) currentUser = person;
   setUserMessage("Saving password...");
-  window.EasyOpsServer.saveUsers(staff)
-    .then((savedUsers) => {
-      staff = savedUsers;
-      nativeStaffCache(savedUsers);
-      if (currentUser?.id === person.id) {
-        currentUser = staff.find((item) => item.id === person.id) || currentUser;
-      }
+  window.EasyOpsServer.resetUserPassword(userId, nextPassword)
+    .then(() => {
       input.value = "";
       renderUserList();
       setUserMessage(`Password changed for ${person.name}.`);
@@ -3977,17 +3990,24 @@ function deleteStaffUser(userId) {
     return;
   }
   if (!confirm(`Delete user ${person.name}? This removes the login, but old ticket history remains for audit.`)) return;
-  staff = staff.filter((item) => item.id !== userId);
-  persistStaff();
-  addEventLog("user-delete", `User deleted: ${person.name}`, {
-    userId: person.id,
-    userName: person.name,
-    role: person.role
-  });
-  populateSelects();
-  renderUserList();
-  render();
-  setUserMessage(`${person.name} deleted. Existing work history is kept.`);
+  setUserMessage("Deleting user...");
+  window.EasyOpsServer.deleteUser(userId)
+    .then(() => {
+      staff = staff.filter((item) => item.id !== userId);
+      nativeStaffCache(staff);
+      addEventLog("user-delete", `User deleted: ${person.name}`, {
+        userId: person.id,
+        userName: person.name,
+        role: person.role
+      });
+      populateSelects();
+      renderUserList();
+      render();
+      setUserMessage(`${person.name} deleted. Existing work history is kept.`);
+    })
+    .catch((error) => {
+      setUserMessage(error.message || "Unable to delete user.", true);
+    });
 }
 
 function suggestRoleFromDepartment() {
