@@ -87,3 +87,9 @@ All authenticated users read the shared company dataset. Menu and department acc
 7. Deploy and verify `/health`, login and one write operation.
 8. Review logs and database metrics after release.
 
+
+## User creation fix (August 2026)
+
+The user-management flow is server-authoritative. Creating a user now waits for `PUT /api/users/sync` to succeed before displaying a success message. The browser stores only the sanitized user response; plaintext passwords are not persisted in `localStorage`. New passwords must contain at least 10 characters, matching the API password policy.
+
+The bulk sync endpoint no longer disables database accounts that are absent from an incomplete browser payload. Existing users are therefore not accidentally deactivated by a stale or partial UI list. Password reset from the Admin Users screen also uses the server API and the same 10-character policy.

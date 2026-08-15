@@ -62,6 +62,32 @@
 
   window.EasyOpsServer = {
     hydrate,
+    setStaffCache(users) {
+      syncing = true;
+      nativeSet(staffKey, JSON.stringify(users));
+      syncing = false;
+    },
+    async saveUsers(users) {
+      const response = await fetch("/api/users/sync", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({users})
+      });
+      if (!response.ok) {
+        let message = "Unable to save users";
+        try {
+          const payload = await response.json();
+          message = payload.detail || message;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      const safeUsers = await response.json();
+      syncing = true;
+      nativeSet(staffKey, JSON.stringify(safeUsers));
+      syncing = false;
+      return safeUsers;
+    },
+    hydrate,
     async login(staffId, password) {
       const response = await fetch("/api/auth/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({staff_id: staffId, password})});
       if (!response.ok) throw new Error((await response.json()).detail || "Login failed");

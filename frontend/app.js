@@ -3672,11 +3672,30 @@ function setPasswordMessage(message, isError = false) {
   elements.passwordMessage.classList.toggle("is-error", isError);
 }
 
-function createUser(event) {
+function nativeStaffCache(users) {
+  // Cache only the sanitized server response; never persist the plaintext password.
+  if (window.EasyOpsServer?.setStaffCache) {
+    window.EasyOpsServer.setStaffCache(users);
+  } else {
+    localStorage.setItem(staffStorageKey, JSON.stringify(users));
+  }
+}
+
+async function createUser(event) {
   event.preventDefault();
   if (!hasAdminAccess()) return;
 
   const id = elements.userFields.id.value.trim();
+  const password = elements.userFields.password.value.trim();
+
+  if (!id) {
+    setUserMessage("Staff ID is required.", true);
+    return;
+  }
+  if (password.length < 10) {
+    setUserMessage("Password must have at least 10 characters.", true);
+    return;
+  }
   if (staff.some((person) => person.id.toLowerCase() === id.toLowerCase())) {
     setUserMessage("A staff user with this ID already exists.", true);
     return;
@@ -3694,7 +3713,7 @@ function createUser(event) {
   );
   const newUser = {
     id,
-    password: elements.userFields.password.value,
+    password,
     name: elements.userFields.name.value.trim(),
     phone: elements.userFields.phone.value.trim(),
     role,
@@ -3705,16 +3724,23 @@ function createUser(event) {
   };
   newUser.menuAccess = normalizeMenuAccess(null, newUser);
 
-  staff = [...staff, newUser];
-  persistStaff();
-  populateSelects();
-  renderUserList();
-  render();
-  elements.userForm.reset();
-  elements.userFields.stage.value = department.id;
-  suggestRoleFromDepartment();
-  syncDepartmentAccessWithMain();
-  setUserMessage("User created.");
+  setUserMessage("Creating user...");
+  try {
+    // PostgreSQL is authoritative. Do not show success until the API confirms the insert.
+    const savedUsers = await window.EasyOpsServer.saveUsers([...staff, newUser]);
+    staff = savedUsers;
+    nativeStaffCache(savedUsers);
+    populateSelects();
+    renderUserList();
+    render();
+    elements.userForm.reset();
+    elements.userFields.stage.value = department.id;
+    suggestRoleFromDepartment();
+    syncDepartmentAccessWithMain();
+    setUserMessage(`User ${id.toLowerCase()} created successfully.`);
+  } catch (error) {
+    setUserMessage(error.message || "Unable to create user.", true);
+  }
 }
 
 function renderUserList() {
@@ -3889,8 +3915,8 @@ function handleAdminPasswordReset(event) {
   const userId = button.dataset.resetPasswordUserId;
   const input = elements.userList.querySelector(`[data-password-user-id="${CSS.escape(userId)}"]`);
   const nextPassword = input?.value.trim();
-  if (!nextPassword || nextPassword.length < 4) {
-    setUserMessage("Enter a new password with at least 4 characters.", true);
+  if (!nextPassword || nextPassword.length < 10) {
+    setUserMessage("Enter a new password with at least 10 characters.", true);
     return;
   }
   const person = staff.find((item) => item.id === userId);
@@ -3900,9 +3926,21 @@ function handleAdminPasswordReset(event) {
   }
   person.password = nextPassword;
   if (currentUser?.id === person.id) currentUser = person;
-  persistStaff();
-  input.value = "";
-  setUserMessage(`Password changed for ${person.name}.`);
+  setUserMessage("Saving password...");
+  window.EasyOpsServer.saveUsers(staff)
+    .then((savedUsers) => {
+      staff = savedUsers;
+      nativeStaffCache(savedUsers);
+      if (currentUser?.id === person.id) {
+        currentUser = staff.find((item) => item.id === person.id) || currentUser;
+      }
+      input.value = "";
+      renderUserList();
+      setUserMessage(`Password changed for ${person.name}.`);
+    })
+    .catch((error) => {
+      setUserMessage(error.message || "Unable to change password.", true);
+    });
 }
 
 function canManageStaffAccess() {
