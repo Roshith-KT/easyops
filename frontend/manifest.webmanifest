@@ -1,0 +1,18 @@
+{
+  "name": "EasyOps",
+  "short_name": "EasyOps",
+  "description": "Quotation to delivery coordination for showroom operations.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef6f4",
+  "theme_color": "#0f3a47",
+  "icons": [
+    {
+      "src": "easyops-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

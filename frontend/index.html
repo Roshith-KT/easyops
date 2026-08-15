@@ -1,0 +1,2040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Easyops</title>
+    <meta name="theme-color" content="#0f3a47">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css?v=20260808-05">
+  </head>
+  <body>
+    <section class="login-screen" id="loginScreen">
+      <div class="login-panel">
+        <div class="brand compact">
+          <img class="brand-logo" src="easyops-logo.png" alt="EasyOps logo">
+          <div>
+            <h1>Easyops</h1>
+            <p>Quotation to delivery coordination</p>
+          </div>
+        </div>
+
+        <form id="loginForm" class="login-form">
+          <label>
+            <span>Staff ID</span>
+            <input id="loginStaffId" autocomplete="username" required>
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="loginPassword" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="primary-button" type="submit">Login</button>
+          <p class="login-error" id="loginError"></p>
+        </form>
+      </div>
+    </section>
+
+    <div class="app-shell is-hidden" id="appShell">
+      <aside class="sidebar" aria-label="Workflow stages">
+        <div class="sidebar-mobile-head">
+          <div class="sidebar-logo">
+            <img class="brand-logo" src="easyops-logo.png" alt="EasyOps logo">
+          </div>
+          <div class="sidebar-header-actions">
+            <button class="ghost-dark-button back-dashboard-button is-hidden" id="backDashboardButton" type="button">Dashboard</button>
+            <button class="ghost-dark-button sidebar-logout-button" id="logoutButton" type="button">Logout</button>
+            <button class="mobile-menu-button sidebar-menu-button" id="mobileMenuButton" type="button" aria-label="Open menu" aria-expanded="false">
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-profile" id="sidebarProfile"></div>
+
+        <div class="sidebar-actions">
+          <button class="ghost-dark-button" id="workflowViewButton" type="button">Workflow</button>
+          <button class="ghost-dark-button admin-tool-button" id="systemViewButton" type="button">Reports</button>
+          <button class="ghost-dark-button accounts-tool-button" id="officialDocumentsViewButton" type="button">Official Documents</button>
+          <button class="ghost-dark-button credit-tool-button" id="creditCollectionViewButton" type="button">Credit Collection</button>
+          <button class="ghost-dark-button" id="outsourcingViewButton" type="button">Outsourcing</button>
+          <button class="ghost-dark-button" id="productsViewButton" type="button">Products &amp; Prices</button>
+          <button class="ghost-dark-button admin-tool-button" id="upcomingProjectsViewButton" type="button">Upcoming Projects</button>
+          <button class="ghost-dark-button" id="complaintsViewButton" type="button">Complaint Register</button>
+          <button class="ghost-dark-button" id="performanceViewButton" type="button">Performance</button>
+          <button class="ghost-dark-button admin-tool-button" id="staffReviewViewButton" type="button">Staff Work Review</button>
+          <button class="ghost-dark-button" id="fieldViewButton" type="button">Field Sales &amp; Marketing</button>
+          <button class="ghost-dark-button" id="messagesViewButton" type="button">Team Messages</button>
+          <button class="ghost-dark-button accounts-tool-button" id="dailyJobsViewButton" type="button">Daily Jobs</button>
+          <button class="ghost-dark-button" id="attendanceViewButton" type="button">Attendance</button>
+          <button class="ghost-dark-button" id="profileViewButton" type="button">Profile</button>
+          <button class="ghost-dark-button admin-tool-button" id="eventLogViewButton" type="button">Event Log</button>
+          <button class="ghost-dark-button admin-tool-button" id="manageUsersButton" type="button">Users</button>
+          <button class="ghost-dark-button notification-permission-button" id="enableNotificationsButton" type="button">Enable Notifications</button>
+          <button class="ghost-dark-button" id="changePasswordButton" type="button">Change Password</button>
+        </div>
+      </aside>
+
+      <main class="workspace" id="dashboardView">
+        <header class="topbar dashboard-topbar">
+          <div>
+            <p class="eyebrow">EasyOps command centre</p>
+            <h2>Feature dashboard</h2>
+            <span class="active-user-line" id="dashboardWelcomeLine">Choose a feature to continue your work.</span>
+          </div>
+        </header>
+
+        <section class="feature-dashboard-grid" id="featureDashboardGrid" aria-label="EasyOps feature dashboard"></section>
+      </main>
+
+      <main class="workspace is-hidden" id="workflowView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Easyops showroom workflow</p>
+            <h2 id="viewTitle">All work</h2>
+            <span class="active-user-line" id="activeUserLabel">Staff workspace</span>
+          </div>
+          <button class="primary-button" id="newOrderButton" type="button">
+            <span aria-hidden="true">+</span>
+            New quotation
+          </button>
+        </header>
+
+        <section class="process-strip" id="stageList" aria-label="Sales process"></section>
+
+        <section class="focus-panel" aria-label="Today focus">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h3>Focus</h3>
+          </div>
+          <div id="focusList" class="focus-list"></div>
+        </section>
+
+        <section class="stats-grid" aria-label="Work summary">
+          <article class="stat-block">
+            <span>Pending quotation</span>
+            <strong id="statQuotation">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Sales order</span>
+            <strong id="statSalesOrder">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Billing ready</span>
+            <strong id="statBilling">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Delivery</span>
+            <strong id="statDelivery">0</strong>
+          </article>
+        </section>
+
+        <section class="dashboard-performance-card" aria-label="Performance chart">
+          <div>
+            <p class="eyebrow" id="dashboardPerformanceKicker">Individual performance</p>
+            <h3 id="dashboardPerformanceTitle">Performance overview</h3>
+            <p id="dashboardPerformanceNote">Completed work, active jobs, reports and software activity from this staff account.</p>
+          </div>
+          <div class="performance-pie-wrap">
+            <div class="performance-pie" id="dashboardPerformancePie" role="img" aria-label="Performance pie chart"></div>
+            <div class="performance-pie-total">
+              <span>Total score</span>
+              <strong id="dashboardPerformanceTotal">0</strong>
+            </div>
+          </div>
+          <div class="performance-pie-legend" id="dashboardPerformanceLegend"></div>
+        </section>
+
+        <section class="control-row" aria-label="Filters">
+          <label class="search-field">
+            <span>Search</span>
+            <input id="searchInput" type="search" placeholder="Customer, material, quote, SO, invoice">
+          </label>
+          <label>
+            <span>Assigned to</span>
+            <select id="staffFilter">
+              <option value="all">All staff</option>
+              <option value="mine">My work</option>
+            </select>
+          </label>
+          <label>
+            <span>Priority</span>
+            <select id="priorityFilter">
+              <option value="all">All priorities</option>
+              <option value="Urgent">Urgent</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+        </section>
+
+        <div class="board-top-scroll" id="boardTopScroll" aria-label="Scroll department work columns horizontally">
+          <div id="boardTopScrollInner"></div>
+        </div>
+        <section class="board" id="orderBoard" aria-label="Order workflow board"></section>
+
+        <section class="sales-dashboard-card" aria-label="Sales graph">
+          <div class="sales-dashboard-header">
+            <div>
+              <p class="eyebrow">Invoice sales</p>
+              <h3 id="salesDashboardTitle">My sales graph</h3>
+              <p>Only invoices with uploaded PDF, invoice number and invoice amount are counted.</p>
+            </div>
+            <div class="sales-dashboard-totals">
+              <span>This month</span>
+              <strong id="salesMonthlyTotal">0</strong>
+              <span>Total sales</span>
+              <strong id="salesOverallTotal">0</strong>
+            </div>
+          </div>
+          <div class="sales-bars" id="salesGraphBars"></div>
+          <div class="sales-invoice-list" id="salesInvoiceList"></div>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="systemView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">EasyOps reports</p>
+            <h2>Sales, inflow and ledger reports</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="primary-button" id="exportSalesReportButton" type="button">Export Excel report</button>
+            <button class="primary-button is-hidden" id="newReportButton" type="button"><span aria-hidden="true">+</span> Submit report</button>
+          </div>
+        </header>
+
+        <section class="control-row compact-controls" aria-label="Sales report filters">
+          <label>
+            <span>Report period</span>
+            <select id="salesReportPeriod">
+              <option value="daily">Daily</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </label>
+          <label id="salesReportDateField">
+            <span>Date</span>
+            <input id="salesReportDate" type="date">
+          </label>
+          <label id="salesReportMonthField" class="is-hidden">
+            <span>Month</span>
+            <input id="salesReportMonth" type="month">
+          </label>
+        </section>
+
+        <section class="stats-grid" aria-label="Sales collection summary">
+          <article class="stat-block">
+            <span>Cash inflow</span>
+            <strong id="reportCashSales">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Credit sales</span>
+            <strong id="reportCreditSales">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Bank inflow</span>
+            <strong id="reportBankSales">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Total inflow</span>
+            <strong id="reportTotalSales">0</strong>
+          </article>
+        </section>
+
+        <section class="report-layout accounts-entry-layout ledger-entry-layout" id="accountsEntryPanel">
+          <section class="report-panel ledger-upload-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Daily ledger</p>
+                <h2>Ledger uploads</h2>
+                <span class="active-user-line">Upload cash ledger, bank ledger, sales report, and purchase report PDFs.</span>
+              </div>
+              <button class="primary-button" id="openLedgerFormButton" type="button">+ Upload ledger reports</button>
+            </div>
+            <form class="ledger-inline-form is-hidden" id="ledgerForm">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Daily ledger</p>
+                <h2>Cash and bank ledger upload</h2>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label><span>Ledger date</span><input id="ledgerDate" type="date" required></label>
+              <label><span>Cash balance</span><input id="ledgerCashBalance" type="number" min="0" step="0.01" required></label>
+              <label><span>Bank balance</span><input id="ledgerBankBalance" type="number" min="0" step="0.01" required></label>
+              <label><span>Cash ledger PDF</span><input id="ledgerCashFile" type="file" accept=".pdf" required></label>
+              <label><span>Bank ledger PDF</span><input id="ledgerBankFile" type="file" accept=".pdf" required></label>
+              <label><span>Daily sales report PDF</span><input id="ledgerSalesFile" type="file" accept=".pdf" required></label>
+              <label><span>Purchase report PDF</span><input id="ledgerPurchaseFile" type="file" accept=".pdf" required></label>
+            </div>
+            <label><span>Notes</span><textarea id="ledgerNotes" rows="2" placeholder="Closing balance remarks"></textarea></label>
+            <p class="user-message" id="ledgerMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="closeLedgerFormButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Save ledger</button>
+            </div>
+            </form>
+          </section>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Uploaded reports</p>
+                <h2>Cash, bank, sales and purchase files</h2>
+              </div>
+            </div>
+            <div class="report-list ledger-side-list" id="ledgerList"></div>
+          </section>
+        </section>
+
+        <section class="sales-dashboard-card" aria-label="Monthly sales graph">
+          <div class="sales-dashboard-header">
+            <div>
+              <p class="eyebrow">Monthly sales graph</p>
+              <h3>Cash, bank and credit trend</h3>
+              <p>Shows completed deliveries with confirmed collection values.</p>
+            </div>
+          </div>
+          <div class="sales-bars" id="reportMonthlySalesGraph"></div>
+        </section>
+
+        <section class="report-panel">
+          <div class="dialog-header">
+            <div>
+              <p class="eyebrow">Staff sales</p>
+              <h2>Salesman-wise collection</h2>
+            </div>
+          </div>
+          <div class="report-list sales-report-list" id="staffSalesReportList"></div>
+        </section>
+
+        <section class="report-panel work-export-panel is-hidden" aria-label="Generate work report">
+          <div class="dialog-header">
+            <div>
+              <p class="eyebrow">Generate report file</p>
+              <h2>Pending and completed work</h2>
+            </div>
+          </div>
+          <section class="control-row compact-controls">
+            <label>
+              <span>Report period</span>
+              <select id="workReportPeriod">
+                <option value="today">Today report</option>
+                <option value="date">Select date</option>
+                <option value="range">Date range</option>
+                <option value="all">All dates</option>
+              </select>
+            </label>
+            <label id="workReportDateField">
+              <span>Date</span>
+              <input id="workReportDate" type="date">
+            </label>
+            <label id="workReportFromField" class="is-hidden">
+              <span>From</span>
+              <input id="workReportFrom" type="date">
+            </label>
+            <label id="workReportToField" class="is-hidden">
+              <span>To</span>
+              <input id="workReportTo" type="date">
+            </label>
+            <button class="primary-button" id="exportDailyWorkButton" type="button">Export Excel report</button>
+          </section>
+        </section>
+
+        <section class="report-layout is-hidden">
+          <form class="report-panel" id="reportForm">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Upload report</p>
+                <h2 id="reportFormTitle">New report</h2>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                <span>Report department</span>
+                <select id="reportDepartment"></select>
+              </label>
+              <label>
+                <span>Report date</span>
+                <input id="reportDate" type="date" required>
+              </label>
+            </div>
+
+            <div class="report-fields" id="reportFields"></div>
+
+            <label>
+              <span>Notes</span>
+              <textarea id="reportNotes" rows="3" placeholder="Remarks, missing details, follow-up required"></textarea>
+            </label>
+
+            <label>
+              <span>Upload file</span>
+              <input id="reportFile" type="file">
+            </label>
+
+            <p class="user-message" id="reportMessage"></p>
+
+            <div class="dialog-actions">
+              <span></span>
+              <button class="primary-button" type="submit">Submit report</button>
+            </div>
+          </form>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Review</p>
+                <h2>Submitted reports</h2>
+              </div>
+            </div>
+            <section class="control-row compact-controls" aria-label="Report filters">
+              <label>
+                <span>Department</span>
+                <select id="reportFilterDepartment">
+                  <option value="all">All departments</option>
+                </select>
+              </label>
+              <label>
+                <span>View</span>
+                <select id="reportOwnerFilter">
+                  <option value="all">All reports</option>
+                  <option value="mine">My reports</option>
+                </select>
+              </label>
+              <label>
+                <span>Period</span>
+                <select id="reportPeriodFilter">
+                  <option value="all">All dates</option>
+                  <option value="daily">Daily</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="range">Date range</option>
+                </select>
+              </label>
+              <label id="reportDailyFilterField">
+                <span>Date</span>
+                <input id="reportDailyFilter" type="date">
+              </label>
+              <label id="reportMonthFilterField" class="is-hidden">
+                <span>Month</span>
+                <input id="reportMonthFilter" type="month">
+              </label>
+              <label id="reportFromFilterField" class="is-hidden">
+                <span>From</span>
+                <input id="reportFromFilter" type="date">
+              </label>
+              <label id="reportToFilterField" class="is-hidden">
+                <span>To</span>
+                <input id="reportToFilter" type="date">
+              </label>
+            </section>
+            <div class="report-list" id="reportList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="officialDocumentsView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Company records</p>
+            <h2>Official documents and licenses</h2>
+            <span class="active-user-line">Accounts and admin access only</span>
+          </div>
+        </header>
+
+        <section class="report-layout accounts-entry-layout official-documents-layout" id="officialDocumentsPanel">
+          <section class="report-panel official-document-upload-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Upload record</p>
+                <h2>Official document uploads</h2>
+                <span class="active-user-line">Upload licenses, certificates, agreements, and renewal files with expiry reminders.</span>
+              </div>
+              <button class="primary-button" id="openOfficialDocumentFormButton" type="button">+ Upload official document</button>
+            </div>
+            <form class="official-document-inline-form is-hidden" id="officialDocumentForm">
+              <div class="dialog-header">
+                <div>
+                  <p class="eyebrow">Upload record</p>
+                  <h2 id="officialDocumentFormTitle">License or official document</h2>
+                </div>
+              </div>
+              <input id="officialDocumentId" type="hidden">
+              <div class="form-grid">
+                <label><span>Document name</span><input id="officialDocumentName" maxlength="120" placeholder="Trade license, GST certificate, insurance" required></label>
+                <label><span>Document type</span><select id="officialDocumentType">
+                  <option>License</option>
+                  <option>Certificate</option>
+                  <option>Insurance</option>
+                  <option>Agreement</option>
+                  <option>Registration</option>
+                  <option>Other</option>
+                </select></label>
+                <label><span>Issuing authority</span><input id="officialDocumentAuthority" maxlength="120" placeholder="Department, bank, insurer, vendor"></label>
+                <label><span>Expiry date</span><input id="officialDocumentExpiry" type="date" required></label>
+                <label><span>Upload document</span><input id="officialDocumentFile" type="file" accept=".pdf,.png,.jpg,.jpeg" required></label>
+              </div>
+              <label><span>Notes</span><textarea id="officialDocumentNotes" rows="2" placeholder="Renewal remarks, contact person, reference details"></textarea></label>
+              <p class="user-message" id="officialDocumentMessage"></p>
+              <div class="dialog-actions">
+                <button class="ghost-button" id="resetOfficialDocumentButton" type="button">Close</button>
+                <button class="primary-button" id="saveOfficialDocumentButton" type="submit">Save document</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="report-panel" id="officialDocumentReviewPanel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Expiry reminders</p>
+                <h2>Company documents and licenses</h2>
+              </div>
+            </div>
+            <div class="stats-grid compact-stats">
+              <article class="stat-block"><span>Expiring in 20 days</span><strong id="officialDocumentsDueSoon">0</strong></article>
+              <article class="stat-block"><span>Expired</span><strong id="officialDocumentsExpired">0</strong></article>
+            </div>
+            <label class="search-field official-document-search">
+              <span>Search documents</span>
+              <input id="officialDocumentSearch" type="search" placeholder="Find license, authority, file, notes">
+            </label>
+            <div class="report-list official-document-list" id="officialDocumentList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="creditCollectionView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Credit collection</p>
+            <h2>Pending customer credits</h2>
+          </div>
+        </header>
+        <section class="stats-grid" aria-label="Credit collection summary">
+          <article class="stat-block"><span>Pending credit</span><strong id="creditPendingTotal">0</strong></article>
+          <article class="stat-block"><span>Over 10 days</span><strong id="creditOverdueTotal">0</strong></article>
+          <article class="stat-block"><span>Collected</span><strong id="creditCollectedTotal">0</strong></article>
+          <article class="stat-block"><span>Discount given</span><strong id="creditDiscountTotal">0</strong></article>
+        </section>
+        <section class="credit-alert-card" aria-label="Credit collection alert graph">
+          <div class="credit-alert-copy">
+            <p class="eyebrow">Self alert</p>
+            <h3 id="creditAlertTitle">Collection pressure</h3>
+            <p id="creditAlertNote">Track pending customer credit before it becomes overdue.</p>
+          </div>
+          <div class="credit-alert-chart" id="creditAlertChart" role="img" aria-label="Credit collection graph"></div>
+          <div class="credit-alert-bars" id="creditAlertBars"></div>
+        </section>
+        <section class="report-card manual-credit-panel is-hidden" id="manualCreditPanel">
+          <div class="report-section-heading">
+            <div>
+              <p class="eyebrow">Accounts entry</p>
+              <h3>Add old credit and assign collection</h3>
+            </div>
+            <button class="primary-button" id="openManualCreditFormButton" type="button">+ Add old credit</button>
+          </div>
+          <form class="manual-credit-form is-hidden" id="manualCreditForm">
+            <label><span>Customer name</span><input name="customerName" maxlength="120" required></label>
+            <label><span>Responsible sales staff</span><select id="manualCreditSalesman" name="salesmanId" required></select></label>
+            <label><span>Credit amount</span><input name="amount" type="number" min="1" step="0.01" required></label>
+            <label><span>Credit date</span><input name="creditDate" type="date" required></label>
+            <label><span>Invoice / SOD reference</span><input name="against" maxlength="100" placeholder="Invoice no, SOD no or ERP ref" required></label>
+            <label><span>Notes</span><input name="notes" maxlength="180" placeholder="Reason or old credit details"></label>
+            <button class="ghost-button" id="closeManualCreditFormButton" type="button">Close</button>
+            <button class="primary-button" type="submit">Add credit</button>
+          </form>
+        </section>
+        <section class="control-row compact-controls">
+          <label><span>View</span><select id="creditCollectionScope"><option value="mine">My credits</option><option value="all">All sales staff</option></select></label>
+          <label><span>Search history</span><input id="creditHistorySearch" type="search" placeholder="Customer, SOD, invoice, staff"></label>
+        </section>
+        <section class="report-section-heading">
+          <div>
+            <p class="eyebrow">Active collection</p>
+            <h3>Pending and under verification</h3>
+          </div>
+        </section>
+        <section class="report-list credit-collection-list" id="creditCollectionList"></section>
+        <section class="report-section-heading">
+          <div>
+            <p class="eyebrow">Collection history</p>
+            <h3>Cleared customer credits</h3>
+          </div>
+        </section>
+        <section class="report-list credit-collection-list" id="creditHistoryList"></section>
+      </main>
+
+      <main class="workspace is-hidden" id="outsourcingView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Supplier coordination</p>
+            <h2>Supplier PO tracking</h2>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Outsourcing summary">
+          <article class="stat-block">
+            <span>Open requests</span>
+            <strong id="statOutsourceOpen">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Waiting items</span>
+            <strong id="statOutsourceWaiting">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Delayed</span>
+            <strong id="statOutsourceDelayed">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Received</span>
+            <strong id="statOutsourceReceived">0</strong>
+          </article>
+        </section>
+
+        <section class="view-toggle" aria-label="Outsourcing setup steps">
+          <button class="ghost-button active" id="supplierCreationTabButton" type="button">Supplier creation</button>
+          <button class="ghost-button" id="poCreationTabButton" type="button">PO creation</button>
+          <button class="ghost-button" id="salesOrderPoLinkTabButton" type="button">Link sales orders to PO</button>
+        </section>
+
+        <section class="outsourcing-tab" id="supplierCreationTab">
+        <section class="report-layout supplier-creation-layout">
+          <section class="report-panel setup-action-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Supplier master</p>
+                <h2>Add supplier</h2>
+              </div>
+              <button class="primary-button" id="openSupplierFormButton" type="button">+ Add supplier</button>
+            </div>
+          <form class="inline-setup-form is-hidden" id="supplierForm">
+            <div class="form-grid">
+              <label>
+                <span>Supplier name</span>
+                <input id="supplierName" maxlength="80" required>
+              </label>
+              <label>
+                <span>Category</span>
+                <select id="supplierCategory"></select>
+              </label>
+              <label>
+                <span>Contact person</span>
+                <input id="supplierContact" maxlength="60">
+              </label>
+              <label>
+                <span>Phone</span>
+                <input id="supplierPhone" maxlength="30">
+              </label>
+            </div>
+            <label>
+              <span>Notes</span>
+              <textarea id="supplierNotes" rows="2" placeholder="Brands handled, delivery area, payment terms"></textarea>
+            </label>
+            <p class="user-message" id="supplierMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="closeSupplierFormButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Save supplier</button>
+            </div>
+          </form>
+            <div class="supplier-list" id="supplierList"></div>
+          </section>
+
+        </section>
+        </section>
+
+        <section class="outsourcing-tab is-hidden" id="poCreationTab">
+        <section class="report-panel procurement-document-panel setup-action-panel">
+          <div class="dialog-header">
+            <div>
+              <p class="eyebrow">Procurement documents</p>
+              <h2>Purchase order creation</h2>
+            </div>
+            <button class="primary-button" id="openProcurementDocumentFormButton" type="button">+ Create PO</button>
+          </div>
+        <form class="inline-setup-form is-hidden" id="procurementDocumentForm">
+          <div class="form-grid">
+            <label>
+              <span>Supplier</span>
+              <select id="procurementBatch"></select>
+            </label>
+            <label>
+              <span>Purchase order number</span>
+              <input id="procurementPoNo" maxlength="35" placeholder="Enter issued PO number">
+            </label>
+            <label>
+              <span>Date</span>
+              <input id="supplierInvoiceDate" type="date">
+            </label>
+          </div>
+          <input id="supplierInvoiceNo" type="hidden">
+          <label>
+            <span>Upload PO / proforma file</span>
+            <input id="supplierInvoiceFile" type="file" accept=".pdf,.xlsx,.xls,.csv,.png,.jpg,.jpeg,.webp">
+          </label>
+          <div class="form-grid">
+            <label>
+              <span>Invoice and proforma status</span>
+              <select id="supplierMatchStatus">
+                <option value="">Not checked</option>
+                <option value="matched">Matched</option>
+                <option value="difference">Difference found</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            <span>Difference reason</span>
+            <textarea id="supplierMatchReason" rows="3" placeholder="Mention the difference if supplier invoice and proforma are not matching"></textarea>
+          </label>
+          <p class="user-message" id="procurementDocumentMessage"></p>
+          <div class="dialog-actions">
+            <div class="linked-invoice-summary" id="linkedInvoiceSummary"></div>
+            <button class="ghost-button" id="closeProcurementDocumentFormButton" type="button">Close</button>
+            <button class="primary-button" type="submit">Save PO</button>
+          </div>
+        </form>
+        </section>
+        </section>
+
+        <section class="outsourcing-tab is-hidden" id="salesOrderPoLinkTab">
+        <section class="report-panel outsource-link-panel setup-action-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Sales order to PO</p>
+                <h2>Link sales order item to supplier PO</h2>
+              </div>
+              <button class="primary-button" id="openOutsourceFormButton" type="button">+ Link sales order</button>
+            </div>
+        <form class="inline-setup-form is-hidden" id="outsourceForm">
+            <div class="form-grid">
+              <label>
+                <span>Supplier PO</span>
+                <select id="outsourceBatchTarget"></select>
+              </label>
+              <label>
+                <span>Sales order to link</span>
+                <select id="outsourceOrder"></select>
+              </label>
+              <label>
+                <span>Supplier</span>
+                <select id="outsourceSupplier"></select>
+              </label>
+              <label>
+                <span>Material category</span>
+                <select id="outsourceCategory"></select>
+              </label>
+              <label>
+                <span>Expected date</span>
+                <input id="outsourceExpectedDate" type="date">
+              </label>
+              <label>
+                <span>Line item price</span>
+                <input id="outsourcePrice" type="number" min="0" step="0.01">
+              </label>
+              <label>
+                <span>PO number</span>
+                <input id="outsourcePoNo" maxlength="35" placeholder="PO-1001">
+              </label>
+            </div>
+            <label>
+              <span>Item details</span>
+              <textarea id="outsourceItemDetails" rows="3" placeholder="Size, quantity, brand, shade, hardware model"></textarea>
+            </label>
+            <div class="form-grid">
+              <label>
+                <span>Brand</span>
+                <input id="outsourceBrand" maxlength="60">
+              </label>
+              <label>
+                <span>Quantity / unit</span>
+                <input id="outsourceQuantity" maxlength="60" placeholder="Example: 12 sheets">
+              </label>
+            </div>
+            <label>
+              <span>Coordination note</span>
+              <textarea id="outsourceNotes" rows="2" placeholder="Supplier confirmation, dispatch update, delay reason"></textarea>
+            </label>
+            <p class="user-message" id="outsourceMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="closeOutsourceFormButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Link to PO</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="control-row" aria-label="Outsourcing filters">
+          <label>
+            <span>Status</span>
+            <select id="outsourceStatusFilter">
+              <option value="all">All statuses</option>
+            </select>
+          </label>
+          <label>
+            <span>Supplier</span>
+            <select id="outsourceSupplierFilter">
+              <option value="all">All suppliers</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="view-toggle" aria-label="Outsourcing view">
+          <button class="ghost-button active" id="supplierBatchViewButton" type="button">Supplier view</button>
+          <button class="ghost-button" id="salesOrderOutsourceViewButton" type="button">Sales order view</button>
+        </section>
+
+        <section class="board outsource-board" id="outsourcingBoard" aria-label="Outsourcing board"></section>
+        <section class="report-list is-hidden" id="salesOrderOutsourceList" aria-label="Sales order outsourcing list"></section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="upcomingProjectsView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Admin planning</p>
+            <h2>Upcoming projects route map</h2>
+            <span class="active-user-line">Track showroom projects from idea to launch</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="primary-button" id="openUpcomingProjectFormButton" type="button">+ New project</button>
+            <button class="ghost-button" id="openUpcomingSubtaskFormButton" type="button">+ New subtask</button>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Upcoming project summary">
+          <article class="stat-block"><span>Active projects</span><strong id="statUpcomingActive">0</strong></article>
+          <article class="stat-block"><span>At risk</span><strong id="statUpcomingRisk">0</strong></article>
+          <article class="stat-block"><span>This month due</span><strong id="statUpcomingDue">0</strong></article>
+          <article class="stat-block"><span>Completed</span><strong id="statUpcomingCompleted">0</strong></article>
+        </section>
+
+        <section class="report-layout upcoming-project-layout">
+          <form class="report-panel is-hidden" id="upcomingProjectForm">
+            <input id="upcomingProjectId" type="hidden">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Project setup</p>
+                <h2 id="upcomingProjectFormTitle">New upcoming project</h2>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label><span>Project name</span><input id="upcomingProjectName" maxlength="120" placeholder="New showroom, ERP upgrade, warehouse setup" required></label>
+              <label><span>Responsible person</span><select id="upcomingProjectOwner"></select></label>
+              <label><span>Start date</span><input id="upcomingProjectStartDate" type="date" required></label>
+              <label><span>Target date</span><input id="upcomingProjectTargetDate" type="date" required></label>
+              <label><span>Current route step</span><select id="upcomingProjectStage"></select></label>
+              <label><span>Priority</span><select id="upcomingProjectPriority">
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select></label>
+              <label><span>Progress %</span><input id="upcomingProjectProgress" type="number" min="0" max="100" step="5" value="0"></label>
+              <label><span>Status</span><select id="upcomingProjectStatus">
+                <option value="active">Active</option>
+                <option value="hold">On hold</option>
+                <option value="risk">At risk</option>
+                <option value="completed">Completed</option>
+              </select></label>
+            </div>
+            <label><span>Project details</span><textarea id="upcomingProjectDetails" rows="3" placeholder="Scope, important decisions, dependencies, next actions"></textarea></label>
+            <label><span>Progress note / decision for selected route step</span><textarea id="upcomingProjectStageNote" rows="3" placeholder="Type decisions, progress notes, approvals, or blockers for the selected route step"></textarea></label>
+            <label><span>Supporting documents</span><input id="upcomingProjectFiles" type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" multiple></label>
+            <p class="user-message" id="upcomingProjectMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="resetUpcomingProjectButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Save project</button>
+            </div>
+          </form>
+
+          <form class="report-panel is-hidden" id="upcomingSubtaskForm">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Project subtask</p>
+                <h2>Create and track subtask</h2>
+              </div>
+            </div>
+            <input id="upcomingSubtaskId" type="hidden">
+            <div class="form-grid">
+              <label><span>Under project</span><select id="upcomingSubtaskProject" required></select></label>
+              <label><span>Responsible person</span><select id="upcomingSubtaskOwner"></select></label>
+              <label><span>Subtask title</span><input id="upcomingSubtaskTitle" maxlength="120" placeholder="Example: Collect contractor quotation" required></label>
+              <label><span>Due date</span><input id="upcomingSubtaskDueDate" type="date" required></label>
+              <label><span>Status</span><select id="upcomingSubtaskStatus">
+                <option value="open">Open</option>
+                <option value="progress">In progress</option>
+                <option value="completed">Completed</option>
+                <option value="hold">On hold</option>
+              </select></label>
+              <label><span>Progress %</span><input id="upcomingSubtaskProgress" type="number" min="0" max="100" step="5" value="0"></label>
+            </div>
+            <label><span>Subtask note</span><textarea id="upcomingSubtaskNote" rows="2" placeholder="Progress update, blocker, approval, or next action"></textarea></label>
+            <p class="user-message" id="upcomingSubtaskMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="resetUpcomingSubtaskButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Save subtask</button>
+            </div>
+          </form>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Route progress</p>
+                <h2>Project route maps</h2>
+              </div>
+            </div>
+            <label class="project-search-row">
+              <span>Search projects or subtasks</span>
+              <input id="upcomingProjectSearch" type="search" placeholder="Search project, owner, stage note, subtask, person, or decision">
+            </label>
+            <div class="upcoming-project-list" id="upcomingProjectList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="complaintsView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Service control</p>
+            <h2>Complaint register route map</h2>
+            <span class="active-user-line">Register complaints, assign action owners, and track each route step with subtasks.</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="primary-button" id="openComplaintFormButton" type="button">+ New complaint</button>
+            <button class="ghost-button" id="openComplaintSubtaskFormButton" type="button">+ New subtask</button>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Complaint summary">
+          <article class="stat-block"><span>Open complaints</span><strong id="statComplaintsOpen">0</strong></article>
+          <article class="stat-block"><span>Urgent</span><strong id="statComplaintsUrgent">0</strong></article>
+          <article class="stat-block"><span>Due today</span><strong id="statComplaintsDue">0</strong></article>
+          <article class="stat-block"><span>Closed</span><strong id="statComplaintsClosed">0</strong></article>
+        </section>
+
+        <section class="report-layout upcoming-project-layout">
+          <form class="report-panel is-hidden" id="complaintForm">
+            <input id="complaintId" type="hidden">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Complaint setup</p>
+                <h2 id="complaintFormTitle">New complaint</h2>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label><span>Customer name</span><input id="complaintCustomerName" maxlength="120" required></label>
+              <label><span>Customer phone</span><input id="complaintPhone" maxlength="20" placeholder="Customer contact number"></label>
+              <label><span>Related SOD / invoice</span><input id="complaintReference" maxlength="80" placeholder="SOD, invoice, delivery note"></label>
+              <label><span>Complaint type</span><select id="complaintType">
+                <option>Material issue</option>
+                <option>Delivery issue</option>
+                <option>Billing issue</option>
+                <option>Installation / fitting issue</option>
+                <option>Service follow-up</option>
+                <option>Other</option>
+              </select></label>
+              <label><span>Responsible staff</span><select id="complaintOwner"></select></label>
+              <label><span>Source department</span><select id="complaintDepartment"></select></label>
+              <label><span>Raised date</span><input id="complaintRaisedDate" type="date" required></label>
+              <label><span>Target close date</span><input id="complaintTargetDate" type="date" required></label>
+              <label><span>Current route step</span><select id="complaintStage"></select></label>
+              <label><span>Priority</span><select id="complaintPriority">
+                <option>Urgent</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select></label>
+              <label><span>Progress %</span><input id="complaintProgress" type="number" min="0" max="100" step="5" value="0"></label>
+              <label><span>Status</span><select id="complaintStatus">
+                <option value="open">Open</option>
+                <option value="progress">In progress</option>
+                <option value="waitingCustomer">Waiting customer</option>
+                <option value="hold">On hold</option>
+                <option value="closed">Closed</option>
+              </select></label>
+            </div>
+            <label><span>Complaint details</span><textarea id="complaintDetails" rows="3" placeholder="What happened, customer concern, affected item, quantity, site condition"></textarea></label>
+            <label><span>Progress note / decision for selected route step</span><textarea id="complaintStageNote" rows="3" placeholder="Type inspection result, decision, action taken, or customer confirmation for this step"></textarea></label>
+            <label><span>Supporting documents</span><input id="complaintFiles" type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" multiple></label>
+            <p class="user-message" id="complaintMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="resetComplaintButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Save complaint</button>
+            </div>
+          </form>
+
+          <form class="report-panel is-hidden" id="complaintSubtaskForm">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Complaint subtask</p>
+                <h2>Create and track action</h2>
+              </div>
+            </div>
+            <input id="complaintSubtaskId" type="hidden">
+            <div class="form-grid">
+              <label><span>Under complaint</span><select id="complaintSubtaskComplaint" required></select></label>
+              <label><span>Responsible staff</span><select id="complaintSubtaskOwner"></select></label>
+              <label><span>Action title</span><input id="complaintSubtaskTitle" maxlength="120" placeholder="Example: Visit site and verify damaged sheets" required></label>
+              <label><span>Due date</span><input id="complaintSubtaskDueDate" type="date" required></label>
+              <label><span>Status</span><select id="complaintSubtaskStatus">
+                <option value="open">Open</option>
+                <option value="progress">In progress</option>
+                <option value="completed">Completed</option>
+                <option value="hold">On hold</option>
+              </select></label>
+              <label><span>Progress %</span><input id="complaintSubtaskProgress" type="number" min="0" max="100" step="5" value="0"></label>
+            </div>
+            <label><span>Action note</span><textarea id="complaintSubtaskNote" rows="2" placeholder="Action taken, decision, blocker, or next follow-up"></textarea></label>
+            <p class="user-message" id="complaintSubtaskMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="resetComplaintSubtaskButton" type="button">Close</button>
+              <button class="primary-button" type="submit">Save subtask</button>
+            </div>
+          </form>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Complaint route</p>
+                <h2>Open and closed complaint list</h2>
+              </div>
+            </div>
+            <label class="project-search-row">
+              <span>Search complaints or subtasks</span>
+              <input id="complaintSearch" type="search" placeholder="Search customer, phone, invoice, staff, route note, action, or decision">
+            </label>
+            <div class="upcoming-project-list" id="complaintList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="performanceView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Staff performance</p>
+            <h2>Team activity dashboard</h2>
+          </div>
+          <label class="compact-select">
+            <span>View</span>
+            <select id="performanceScope">
+              <option value="all">All staff</option>
+              <option value="mine">My performance</option>
+            </select>
+          </label>
+        </header>
+
+        <section class="stats-grid" aria-label="Performance summary">
+          <article class="stat-block">
+            <span>Completed tickets</span>
+            <strong id="statCompletedTickets">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Report submissions</span>
+            <strong id="statReportSubmissions">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Software activity</span>
+            <strong id="statSoftwareActivity">0</strong>
+          </article>
+          <article class="stat-block">
+            <span>Top score</span>
+            <strong id="statTopScore">0</strong>
+          </article>
+        </section>
+
+        <section class="performance-layout">
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Ranking</p>
+                <h2>Staff score</h2>
+              </div>
+            </div>
+            <div class="performance-list" id="performanceList"></div>
+          </section>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Breakdown</p>
+                <h2>Detailed activity</h2>
+              </div>
+            </div>
+            <div class="performance-detail-list" id="performanceDetailList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="staffReviewView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Admin review</p>
+            <h2>Staff work review</h2>
+            <span class="active-user-line">Filter one staff and review completed and pending work across all departments.</span>
+          </div>
+          <label class="compact-select">
+            <span>Staff</span>
+            <select id="staffReviewFilter"></select>
+          </label>
+        </header>
+
+        <section class="stats-grid" aria-label="Selected staff work summary">
+          <article class="stat-block"><span>Pending work</span><strong id="staffReviewPendingCount">0</strong></article>
+          <article class="stat-block"><span>Completed work</span><strong id="staffReviewCompletedCount">0</strong></article>
+          <article class="stat-block"><span>Overdue / attention</span><strong id="staffReviewAttentionCount">0</strong></article>
+          <article class="stat-block"><span>Review score</span><strong id="staffReviewScore">0</strong></article>
+        </section>
+
+        <section class="control-row" aria-label="Staff work review date filters">
+          <label>
+            <span>Period</span>
+            <select id="staffReviewPeriod">
+              <option value="all">All time</option>
+              <option value="today">Today</option>
+              <option value="monthly">Month</option>
+              <option value="range">Date range</option>
+            </select>
+          </label>
+          <label class="is-hidden" id="staffReviewDateField">
+            <span>Date</span>
+            <input id="staffReviewDate" type="date">
+          </label>
+          <label class="is-hidden" id="staffReviewMonthField">
+            <span>Month</span>
+            <input id="staffReviewMonth" type="month">
+          </label>
+          <label class="is-hidden" id="staffReviewFromField">
+            <span>From</span>
+            <input id="staffReviewFrom" type="date">
+          </label>
+          <label class="is-hidden" id="staffReviewToField">
+            <span>To</span>
+            <input id="staffReviewTo" type="date">
+          </label>
+        </section>
+
+        <section class="staff-review-layout">
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Ask follow-up</p>
+                <h2>Pending work</h2>
+              </div>
+            </div>
+            <div class="staff-review-list" id="staffReviewPendingList"></div>
+          </section>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div>
+                <p class="eyebrow">Proof of work</p>
+                <h2>Completed work</h2>
+              </div>
+            </div>
+            <div class="staff-review-list" id="staffReviewCompletedList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="productsView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Product library</p>
+            <h2>Catalogues and brand price list</h2>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Product library summary">
+          <article class="stat-block"><span>Catalogues</span><strong id="statCatalogues">0</strong></article>
+          <article class="stat-block"><span>Brands priced</span><strong id="statPricedBrands">0</strong></article>
+          <article class="stat-block"><span>Price entries</span><strong id="statPriceEntries">0</strong></article>
+          <article class="stat-block"><span>Updated this week</span><strong id="statPricesThisWeek">0</strong></article>
+        </section>
+
+        <section class="product-library-overview" aria-label="Product categories">
+          <div class="product-library-heading">
+            <div>
+              <p class="eyebrow">Library categories</p>
+              <h3>Product sections</h3>
+            </div>
+            <span id="priceFridayStatus">Friday price revision pending</span>
+          </div>
+          <div class="product-category-grid" id="productCategoryGrid"></div>
+        </section>
+
+        <section class="view-toggle" aria-label="Products and prices options">
+          <button class="ghost-button active" id="catalogueTabButton" type="button">Product catalogues</button>
+          <button class="ghost-button" id="priceListTabButton" type="button">Brand price list</button>
+        </section>
+
+        <section class="products-tab" id="catalogueTab">
+          <section class="report-layout">
+            <section class="report-panel">
+              <div class="dialog-header">
+                <div>
+                  <p class="eyebrow">Library</p>
+                  <h2>Uploaded catalogues</h2>
+                </div>
+                <button class="primary-button" id="openCatalogueUploadButton" type="button">+ Upload catalogue</button>
+              </div>
+              <section class="control-row compact-controls" aria-label="Catalogue filters">
+                <label><span>Search</span><input id="catalogueSearch" type="search" placeholder="Brand, category, file"></label>
+                <label><span>Category</span><select id="catalogueFilterCategory"><option value="all">All categories</option></select></label>
+              </section>
+              <div class="report-list" id="catalogueList"></div>
+            </section>
+          </section>
+        </section>
+
+        <section class="products-tab is-hidden" id="priceListTab">
+          <section class="report-layout">
+            <section class="report-panel">
+              <div class="dialog-header">
+                <div>
+                  <p class="eyebrow">Price list</p>
+                  <h2>Brand-wise prices</h2>
+                </div>
+                <button class="primary-button" id="openPriceUpdateButton" type="button">+ Update price</button>
+              </div>
+              <section class="control-row compact-controls" aria-label="Price filters">
+                <label><span>Search</span><input id="priceSearch" type="search" placeholder="Brand, product, category"></label>
+                <label><span>Category</span><select id="priceFilterCategory"><option value="all">All categories</option></select></label>
+              </section>
+              <div class="report-list" id="priceList"></div>
+            </section>
+          </section>
+        </section>
+      </main>
+
+      <dialog class="order-dialog product-dialog" id="catalogueDialog">
+        <form id="catalogueForm" method="dialog">
+          <div class="dialog-header">
+            <div>
+              <p class="eyebrow">Upload catalogue</p>
+              <h2>Staff-accessible catalogue file</h2>
+            </div>
+            <button class="ghost-button icon-button" id="closeCatalogueDialogButton" type="button" aria-label="Close">x</button>
+          </div>
+          <div class="form-grid">
+            <label><span>Brand</span><input id="catalogueBrand" maxlength="80" required></label>
+            <label><span>Material category</span><select id="catalogueCategory"></select></label>
+            <label><span>Catalogue date</span><input id="catalogueDate" type="date" required></label>
+            <label><span>File</span><input id="catalogueFile" type="file" accept=".pdf,.xlsx,.xls,.csv,.png,.jpg,.jpeg,.webp" required></label>
+          </div>
+          <label><span>Notes</span><textarea id="catalogueNotes" rows="3" placeholder="Catalogue range, shade book, hardware models, validity"></textarea></label>
+          <p class="user-message" id="catalogueMessage"></p>
+          <div class="dialog-actions">
+            <span></span>
+            <div>
+              <button class="ghost-button" id="cancelCatalogueDialogButton" type="button">Cancel</button>
+              <button class="primary-button" type="submit">Save catalogue</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="order-dialog product-dialog" id="priceDialog">
+        <form id="priceForm" method="dialog">
+          <div class="dialog-header">
+            <div>
+              <p class="eyebrow">Brand price</p>
+              <h2>Friday price revision</h2>
+            </div>
+            <button class="ghost-button icon-button" id="closePriceDialogButton" type="button" aria-label="Close">x</button>
+          </div>
+          <div class="form-grid">
+            <label><span>Brand</span><input id="priceBrand" maxlength="80" required></label>
+            <label><span>Material category</span><select id="priceCategory"></select></label>
+            <label><span>Product / item</span><input id="priceProductName" maxlength="120" required></label>
+            <label><span>Thickness / series</span><input id="priceSeries" maxlength="80" placeholder="Example: 0.8 mm, 18 mm, Premium series"></label>
+            <label><span>Unit</span><input id="priceUnit" maxlength="40" placeholder="Sheet, sq.ft, piece, set" required></label>
+            <label><span>Price</span><input id="priceAmount" type="number" min="0" step="0.01" required></label>
+            <label><span>Effective date</span><input id="priceEffectiveDate" type="date" required></label>
+          </div>
+          <label><span>Revision remarks</span><textarea id="priceNotes" rows="3" placeholder="Grade, thickness, finish, discount condition, Friday update note"></textarea></label>
+          <p class="user-message" id="priceMessage"></p>
+          <div class="dialog-actions">
+            <span></span>
+            <div>
+              <button class="ghost-button" id="cancelPriceDialogButton" type="button">Cancel</button>
+              <button class="primary-button" type="submit">Save Friday price</button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      <main class="workspace is-hidden" id="fieldView">
+        <header class="topbar field-topbar">
+          <div>
+            <p class="eyebrow">Field sales &amp; marketing</p>
+            <h2>Field command dashboard</h2>
+          </div>
+          <button class="primary-button" id="newFieldVisitButton" type="button">
+            <span aria-hidden="true">+</span>
+            Record visit
+          </button>
+        </header>
+
+        <section class="field-reminder-band is-hidden" id="fieldReminderBand" aria-live="polite">
+          <div>
+            <strong id="fieldReminderTitle">Follow-ups due today</strong>
+            <span id="fieldReminderText"></span>
+          </div>
+          <button class="ghost-button" id="showFieldRemindersButton" type="button">View reminders</button>
+        </section>
+
+        <section class="process-strip field-process-strip" id="fieldStageList" aria-label="Field sales workflow"></section>
+
+        <section class="field-command-center" aria-label="Field sales command center">
+          <div class="field-command-copy">
+            <p class="eyebrow">Live field desk</p>
+            <h3>Visits, follow-ups and lead conversion</h3>
+            <p>Track homeowner sites, architect/engineer visits, planned follow-ups and sales tickets from one field workspace.</p>
+            <div class="field-command-actions">
+              <button class="ghost-button" id="exportFieldVisitsButton" type="button">Export visits</button>
+              <button class="ghost-button" id="exportCustomerDatabaseButton" type="button">Export customer database</button>
+            </div>
+          </div>
+          <div class="field-command-stats">
+            <article><span>Visits today</span><strong id="statFieldVisitsToday">0</strong></article>
+            <article><span>Follow-ups due</span><strong id="statFieldFollowUps">0</strong></article>
+            <article><span>Homeowner leads</span><strong id="statHomeownerLeads">0</strong></article>
+            <article><span>Quotation tickets</span><strong id="statFieldSalesTickets">0</strong></article>
+          </div>
+          <div class="field-pipeline-panel">
+            <div>
+              <p class="eyebrow">Pipeline</p>
+              <h3>Lead movement</h3>
+            </div>
+            <div class="field-pipeline-list" id="fieldPipelineSummary"></div>
+          </div>
+        </section>
+
+        <section class="field-layout">
+          <form class="report-panel is-hidden" id="fieldVisitForm">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Visit entry</p><h2 id="fieldFormTitle">Record field visit</h2></div>
+            </div>
+            <input id="fieldVisitId" type="hidden">
+            <div class="form-grid">
+              <label>
+                <span>Visit type</span>
+                <select id="fieldVisitType">
+                  <option value="site">Construction site / homeowner</option>
+                  <option value="professional">Engineer / architect office</option>
+                </select>
+              </label>
+              <label><span>Visit date</span><input id="fieldVisitDate" type="date" required></label>
+              <label><span>Contact name</span><input id="fieldContactName" maxlength="80" required></label>
+              <label><span>Mobile number</span><input id="fieldContactPhone" type="tel" maxlength="30" required></label>
+              <label><span>Location</span><input id="fieldLocation" maxlength="120" placeholder="Area, town or address"></label>
+              <label><span>Assigned field staff</span><select id="fieldAssignedTo"></select></label>
+            </div>
+
+            <div id="siteVisitFields">
+              <div class="form-grid">
+                <label><span>Homeowner name</span><input id="fieldHomeownerName" maxlength="80"></label>
+                <label>
+                  <span>Construction stage</span>
+                  <select id="fieldConstructionStage">
+                    <option>Foundation</option><option>Structure</option><option>Roofing</option>
+                    <option>Electrical / plumbing</option><option>Plastering</option>
+                    <option>Interior planning</option><option>Interior work</option><option>Finishing</option>
+                  </select>
+                </label>
+                <label><span>Project / site name</span><input id="fieldProjectName" maxlength="100"></label>
+                <label><span>Expected material date</span><input id="fieldMaterialDate" type="date"></label>
+              </div>
+            </div>
+
+            <div class="is-hidden" id="professionalVisitFields">
+              <div class="form-grid">
+                <label>
+                  <span>Professional type</span>
+                  <select id="fieldProfessionalType"><option>Architect</option><option>Engineer</option><option>Interior designer</option><option>Contractor</option></select>
+                </label>
+                <label><span>Office / firm name</span><input id="fieldOrganization" maxlength="100"></label>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label><span>Next visit date</span><input id="fieldNextVisitDate" type="date"></label>
+              <label>
+                <span>Status</span>
+                <select id="fieldVisitStatus"><option value="open">Open lead</option><option value="followUp">Follow-up planned</option><option value="completed">Visit completed</option></select>
+              </label>
+            </div>
+            <label><span>Visit details</span><textarea id="fieldVisitNotes" rows="4" placeholder="Requirements discussed, brands introduced, samples requested and next action"></textarea></label>
+            <p class="user-message" id="fieldVisitMessage"></p>
+            <div class="dialog-actions">
+              <button class="danger-button" id="deleteFieldVisitButton" type="button">Delete</button>
+              <div><button class="ghost-button" id="resetFieldVisitButton" type="button">Close</button><button class="primary-button" type="submit">Save visit</button></div>
+            </div>
+          </form>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Visit desk</p><h2>Leads and appointments</h2></div>
+            </div>
+            <section class="control-row compact-controls" aria-label="Field visit filters">
+              <label><span>Type</span><select id="fieldTypeFilter"><option value="all">All visits</option><option value="site">Site visits</option><option value="professional">Engineer / architect</option></select></label>
+              <label><span>Schedule</span><select id="fieldScheduleFilter"><option value="all">All schedules</option><option value="due">Due now</option><option value="upcoming">Upcoming</option><option value="mine">My visits</option></select></label>
+            </section>
+            <div class="field-visit-list" id="fieldVisitList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="messagesView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Team communication</p>
+            <h2>Messages and work updates</h2>
+          </div>
+          <button class="primary-button" id="focusMessageComposerButton" type="button">New message</button>
+        </header>
+
+        <section class="stats-grid" aria-label="Message summary">
+          <article class="stat-block"><span>Unread messages</span><strong id="statUnreadMessages">0</strong></article>
+          <article class="stat-block"><span>Messages today</span><strong id="statMessagesToday">0</strong></article>
+          <article class="stat-block"><span>Linked tickets</span><strong id="statLinkedMessages">0</strong></article>
+          <article class="stat-block"><span>Team channels</span><strong id="statTeamChannels">0</strong></article>
+        </section>
+
+        <section class="messages-layout">
+          <aside class="message-navigation">
+            <div class="message-navigation-header">
+              <span>Channels</span>
+              <strong id="messageNavUnreadCount">0 unread</strong>
+            </div>
+            <nav class="message-target-list" id="messageTargetList" aria-label="Message conversations"></nav>
+          </aside>
+
+          <section class="message-workspace">
+            <header class="message-conversation-header">
+              <button class="message-back-button" id="messageBackButton" type="button" aria-label="Back to messages">Back</button>
+              <div>
+                <span id="messageConversationType">Channel</span>
+                <h2 id="messageConversationTitle">Company General</h2>
+              </div>
+            </header>
+            <div class="message-thread" id="messageThread"></div>
+            <form class="message-composer" id="messageForm">
+              <textarea id="messageText" rows="3" maxlength="2000" placeholder="Write a work update or message" required></textarea>
+              <div class="message-composer-tools">
+                <label>
+                  <span>Link ticket</span>
+                  <select id="messageOrder"><option value="">No linked ticket</option></select>
+                </label>
+                <label>
+                  <span>Attach file</span>
+                  <input id="messageFile" type="file">
+                </label>
+                <button class="primary-button" type="submit">Send message</button>
+              </div>
+              <p class="user-message" id="messageFormStatus"></p>
+            </form>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="profileView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Staff profile</p>
+            <h2>My details</h2>
+          </div>
+        </header>
+        <section class="report-panel">
+          <div class="profile-detail-grid" id="profileDetails"></div>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="dailyJobsView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Internal work tickets</p>
+            <h2>Daily job tickets</h2>
+          </div>
+          <button class="primary-button" id="focusDailyJobFormButton" type="button">+ Add ticket</button>
+        </header>
+
+        <section class="stats-grid is-hidden" aria-label="Daily job summary">
+          <article class="stat-block"><span>Open jobs</span><strong id="statDailyJobsOpen">0</strong></article>
+          <article class="stat-block"><span>Due today</span><strong id="statDailyJobsDue">0</strong></article>
+          <article class="stat-block"><span>Completed today</span><strong id="statDailyJobsCompleted">0</strong></article>
+          <article class="stat-block"><span>High priority</span><strong id="statDailyJobsHigh">0</strong></article>
+        </section>
+
+        <section class="field-layout daily-jobs-layout">
+          <form class="report-panel is-hidden" id="dailyJobForm">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Ticket entry</p><h2>New daily job ticket</h2></div>
+            </div>
+            <input id="dailyJobId" type="hidden">
+            <div class="form-grid">
+              <label><span>Job title</span><input id="dailyJobTitle" maxlength="100" required placeholder="Example: Reconcile supplier statement"></label>
+              <label>
+                <span>Department</span>
+                <select id="dailyJobDepartment">
+                  <option value="admin">Admin</option>
+                  <option value="billing">Billing accounts</option>
+                  <option value="purchase">Purchase accounts</option>
+                  <option value="procurement">Procurement</option>
+                  <option value="accounts">Accounts</option>
+                </select>
+              </label>
+              <label><span>Reminder date</span><input id="dailyJobDueDate" type="date" required></label>
+              <label><span>Reminder time</span><input id="dailyJobDueTime" type="time"></label>
+              <label>
+                <span>Priority</span>
+                <select id="dailyJobPriority">
+                  <option>Medium</option><option>High</option><option>Urgent</option><option>Low</option>
+                </select>
+              </label>
+              <label>
+                <span>Assign to</span>
+                <select id="dailyJobAssignedTo"></select>
+              </label>
+              <label>
+                <span>Repeat ticket</span>
+                <select id="dailyJobRepeatMode">
+                  <option value="none">No repeat</option>
+                  <option value="daily">Daily</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </label>
+            </div>
+            <label><span>Description</span><textarea id="dailyJobDescription" rows="4" placeholder="Work details, documents required, follow-up notes"></textarea></label>
+            <label><span>Subtasks under this ticket</span><textarea id="dailyJobSubtasks" rows="3" placeholder="Enter one subtask per line. These will be created inside this new ticket.&#10;Download bank statement&#10;Match receipts&#10;Update ERP"></textarea></label>
+            <p class="user-message" id="dailyJobMessage"></p>
+            <div class="dialog-actions">
+              <button class="ghost-button" id="clearDailyJobFormButton" type="button">Clear</button>
+              <div><button class="primary-button" type="submit">Save job</button></div>
+            </div>
+          </form>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Job desk</p><h2>Daily job tickets</h2></div>
+            </div>
+            <section class="control-row compact-controls" aria-label="Daily job filters">
+              <label>
+                <span>View</span>
+                <select id="dailyJobStatusFilter">
+                  <option value="open">Open jobs</option>
+                  <option value="due">Due today</option>
+                  <option value="completed">Completed</option>
+                  <option value="all">All jobs</option>
+                </select>
+              </label>
+              <label>
+                <span>Owner</span>
+                <select id="dailyJobOwnerFilter">
+                  <option value="mine">My jobs</option>
+                  <option value="all">All staff</option>
+                </select>
+              </label>
+            </section>
+            <div class="daily-job-list" id="dailyJobList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="attendanceView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Staff attendance</p>
+            <h2>Daily attendance</h2>
+          </div>
+          <div class="topbar-actions">
+            <label class="compact-select">
+              <span>Report month</span>
+              <input id="attendanceReportMonth" type="month">
+            </label>
+            <button class="primary-button" id="exportAttendanceReportButton" type="button">Export monthly report</button>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Attendance summary">
+          <article class="stat-block"><span>Present today</span><strong id="statAttendancePresent">0</strong></article>
+          <article class="stat-block"><span>Half day</span><strong id="statAttendanceHalfDay">0</strong></article>
+          <article class="stat-block"><span>Leave / absent</span><strong id="statAttendanceLeave">0</strong></article>
+          <article class="stat-block"><span>Not marked</span><strong id="statAttendancePending">0</strong></article>
+        </section>
+
+        <section class="field-layout daily-jobs-layout">
+          <form class="report-panel is-hidden" id="attendanceForm">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Mark attendance</p><h2 id="attendanceFormTitle">Today status</h2></div>
+            </div>
+            <div class="form-grid">
+              <label><span>Date</span><input id="attendanceDate" type="date" required></label>
+              <label class="admin-only-field" id="attendanceStaffField"><span>Staff</span><select id="attendanceStaff"></select></label>
+              <label>
+                <span>Status</span>
+                <select id="attendanceStatus">
+                  <option value="present">Present</option>
+                  <option value="halfDay">Half day</option>
+                  <option value="leave">Leave</option>
+                  <option value="absent">Absent</option>
+                </select>
+              </label>
+              <label><span>In time</span><input id="attendanceInTime" type="time"></label>
+              <label><span>Out time</span><input id="attendanceOutTime" type="time"></label>
+            </div>
+            <label><span>Remarks</span><textarea id="attendanceRemarks" rows="3" placeholder="Late arrival, permission, leave reason, or note"></textarea></label>
+            <p class="user-message" id="attendanceMessage"></p>
+            <div class="dialog-actions">
+              <span></span>
+              <button class="primary-button" type="submit">Save attendance</button>
+            </div>
+          </form>
+
+          <section class="report-panel">
+            <div class="dialog-header">
+              <div><p class="eyebrow">Attendance desk</p><h2 id="attendanceListTitle">Today records</h2></div>
+            </div>
+            <section class="control-row compact-controls" aria-label="Attendance filters">
+              <label><span>View date</span><input id="attendanceFilterDate" type="date"></label>
+              <label class="admin-only-field" id="attendanceFilterStaffField"><span>Staff</span><select id="attendanceFilterStaff"><option value="all">All staff</option></select></label>
+              <button class="primary-button" id="saveAttendanceRegisterButton" type="button">Save attendance</button>
+            </section>
+            <div class="daily-job-list" id="attendanceList"></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="workspace is-hidden" id="eventLogView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Admin audit</p>
+            <h2>Event log</h2>
+          </div>
+        </header>
+        <section class="report-panel">
+          <div class="report-list" id="eventLogList"></div>
+        </section>
+      </main>
+    </div>
+
+    <aside class="notification-stack" id="notificationStack" aria-live="polite"></aside>
+    <aside class="experience-toast is-hidden" id="experienceToast" aria-live="polite">
+      <button class="notification-close" id="closeExperienceToast" type="button" aria-label="Dismiss">x</button>
+      <span id="experienceToastLabel">Welcome</span>
+      <strong id="experienceToastTitle"></strong>
+      <p id="experienceToastMessage"></p>
+    </aside>
+
+    <section class="celebration-overlay is-hidden" id="celebrationOverlay" aria-live="polite">
+      <div class="confetti" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="celebration-panel">
+        <span class="celebration-kicker">Personal milestone</span>
+        <strong id="celebrationTitle">10 tasks completed</strong>
+        <p id="celebrationMessage">Excellent coordination across the Easyops team.</p>
+        <button class="primary-button" id="closeCelebrationButton" type="button">Continue working</button>
+      </div>
+    </section>
+
+    <dialog class="order-dialog reminder-dialog" id="fieldReminderDialog">
+      <div class="dialog-header"><div><p class="eyebrow">Today</p><h2>Field visit reminders</h2></div><button class="ghost-button icon-button" id="closeFieldReminderButton" type="button" aria-label="Close">x</button></div>
+      <div class="field-visit-list" id="fieldReminderList"></div>
+      <div class="dialog-actions"><span></span><div><button class="primary-button" id="dismissFieldRemindersButton" type="button">Done</button></div></div>
+    </dialog>
+
+    <dialog class="order-dialog" id="orderDialog">
+      <form id="orderForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Work order</p>
+            <h2 id="dialogTitle">New quotation</h2>
+          </div>
+          <button class="ghost-button icon-button" id="closeDialogButton" type="button" aria-label="Close">x</button>
+        </div>
+
+        <input id="orderId" type="hidden">
+
+        <section class="form-section">
+          <h3>Customer and material</h3>
+          <div class="form-grid">
+            <label>
+              <span>Customer name</span>
+              <input id="customerName" required maxlength="80" placeholder="Customer or project name">
+            </label>
+            <label>
+              <span>Contact number</span>
+              <input id="customerPhone" maxlength="30" placeholder="Phone or WhatsApp">
+            </label>
+            <label>
+              <span>Material category</span>
+              <select id="materialCategory">
+                <option>Multiwood</option>
+                <option>Plywood</option>
+                <option>Veneer</option>
+                <option>Acrylic sheet</option>
+                <option>Laminate</option>
+                <option>Kitchen fitting</option>
+                <option>Hardware</option>
+                <option>Mixed materials</option>
+              </select>
+            </label>
+            <label>
+              <span>Priority</span>
+              <select id="orderPriority">
+                <option>Medium</option>
+                <option>Urgent</option>
+                <option>High</option>
+                <option>Low</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            <span>Item details</span>
+            <textarea id="itemDetails" rows="3" placeholder="Sizes, colors, quantities, brand, finish, hardware details"></textarea>
+          </label>
+        </section>
+
+        <section class="form-section">
+          <h3>Documents and responsibility</h3>
+          <div class="form-grid">
+            <label id="quotationNumberField">
+              <span>Quotation no.</span>
+              <input id="quotationNo" maxlength="35" placeholder="QT-1001">
+            </label>
+            <label id="quotationFileField">
+              <span>Quotation PDF</span>
+              <input id="quotationFile" type="file" accept=".pdf">
+            </label>
+            <label id="salesOrderNumberField">
+              <span>Sales order no.</span>
+              <input id="salesOrderNo" maxlength="35" placeholder="SOD-1001">
+            </label>
+            <label id="purchaseOrderNumberField">
+              <span>Purchase order no.</span>
+              <input id="purchaseOrderNo" maxlength="35" placeholder="PO-1001">
+            </label>
+            <label id="invoiceNumberField">
+              <span>Invoice no.</span>
+              <input id="invoiceNo" maxlength="35" placeholder="INV-1001">
+            </label>
+            <label>
+              <span>Assigned staff</span>
+              <select id="assignedTo"></select>
+            </label>
+            <label class="admin-only-field" id="currentStageField">
+              <span>Current department / stage</span>
+              <select id="currentStage"></select>
+            </label>
+            <label>
+              <span>Due date</span>
+              <input id="dueDate" type="date">
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3>Step notes</h3>
+          <label>
+            <span>Pre sales / quotation note</span>
+            <textarea id="preSalesNote" rows="2" placeholder="Customer requirement, quotation discussion, follow-up note"></textarea>
+          </label>
+          <label>
+            <span>Sales order note</span>
+            <textarea id="salesNote" rows="2" placeholder="Packing instruction, stock check, sales order printout status"></textarea>
+          </label>
+          <label>
+            <span>Purchase / outsourcing note</span>
+            <textarea id="purchaseNote" rows="2" placeholder="Supplier, outsourced item, expected receive date"></textarea>
+          </label>
+          <label>
+            <span>Packing / item check note</span>
+            <textarea id="packingNote" rows="2" placeholder="Quantity checked, damages, missing items and packing readiness"></textarea>
+          </label>
+          <label>
+            <span>Billing / delivery note</span>
+            <textarea id="billingDeliveryNote" rows="2" placeholder="Invoice check, loading, delivery instruction"></textarea>
+          </label>
+          <label class="cancel-field" id="cancelReasonField">
+            <span>Cancellation reason</span>
+            <textarea id="cancelReason" rows="2" placeholder="Reason for not passing quotation"></textarea>
+          </label>
+        </section>
+
+        <section class="form-section action-panel" id="stepActions"></section>
+
+        <div class="dialog-actions">
+          <button class="danger-button visible" id="deleteOrderButton" type="button">Cancel ticket</button>
+          <div>
+            <button class="ghost-button" id="cancelDialogButton" type="button">Close</button>
+            <button class="primary-button" type="submit">Save details</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="order-dialog number-dialog" id="salesOrderNumberDialog">
+      <form id="salesOrderNumberForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Quotation passed</p>
+            <h2>Create Sales Order</h2>
+          </div>
+          <button class="ghost-button icon-button" id="closeSalesOrderNumberButton" type="button" aria-label="Close">x</button>
+        </div>
+        <label>
+          <span>Sales Order number</span>
+          <input id="handoffSalesOrderNo" maxlength="35" placeholder="Example: SOD-1876" required>
+        </label>
+        <label>
+          <span>SOD value</span>
+          <input id="handoffSalesOrderValue" type="number" min="0" step="0.01" placeholder="Sales order amount" required>
+        </label>
+        <p class="user-message" id="salesOrderNumberMessage"></p>
+        <div class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="ghost-button" id="cancelSalesOrderNumberButton" type="button">Cancel</button>
+            <button class="primary-button" type="submit">Create and continue</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="order-dialog delivery-dialog" id="deliveryHandoffDialog">
+      <form id="deliveryHandoffForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Delivery and logistics</p>
+            <h2>Assign delivery</h2>
+          </div>
+          <button class="ghost-button icon-button" id="closeDeliveryHandoffButton" type="button" aria-label="Close">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            <span>Driver</span>
+            <select id="deliveryDriver" required></select>
+          </label>
+          <label>
+            <span>Driver contact</span>
+            <input id="deliveryDriverPhone" type="tel" maxlength="30" required>
+          </label>
+          <label>
+            <span>Vehicle number</span>
+            <select id="deliveryVehicleNumber" required></select>
+          </label>
+          <label>
+            <span>Vehicle details</span>
+            <input id="deliveryVehicleDetails" maxlength="80" value="DOSTH" readonly required>
+          </label>
+          <label>
+            <span>Collection mode</span>
+            <select id="deliveryCollectionMode" required>
+              <option value="Cash">Cash</option>
+              <option value="Cheque">Cheque</option>
+              <option value="Bank">Bank</option>
+              <option value="Credit">Credit</option>
+            </select>
+          </label>
+          <label>
+            <span>Collection reference</span>
+            <input id="deliveryCollectionReference" maxlength="100" placeholder="Cheque number, bank reference or credit note">
+          </label>
+          <label>
+            <span>Invoice value</span>
+            <input id="deliveryInvoiceValue" type="number" min="0" step="0.01" placeholder="Final invoice amount" required>
+          </label>
+          <label>
+            <span>Upload invoice PDF</span>
+            <input id="deliveryInvoiceFile" type="file" accept=".pdf">
+          </label>
+        </div>
+        <p class="user-message" id="deliveryHandoffMessage"></p>
+        <div class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="ghost-button" id="cancelDeliveryHandoffButton" type="button">Cancel</button>
+            <button class="primary-button" type="submit">Assign and send to Delivery</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="order-dialog number-dialog" id="collectionConfirmationDialog">
+      <form id="collectionConfirmationForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Accounts confirmation</p>
+            <h2 id="collectionConfirmationTitle">Confirm collection</h2>
+          </div>
+          <button class="ghost-button icon-button" id="closeCollectionConfirmationButton" type="button" aria-label="Close">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            <span>Collection mode</span>
+            <input id="confirmedCollectionMode" readonly>
+          </label>
+          <label>
+            <span>Cash received</span>
+            <input id="confirmedCashAmount" type="number" min="0" step="0.01" placeholder="0.00">
+          </label>
+          <label>
+            <span>Cash receipt reference</span>
+            <input id="confirmedCashReference" maxlength="100" placeholder="Required if cash entered">
+          </label>
+          <label>
+            <span>Bank / cheque received</span>
+            <input id="confirmedBankAmount" type="number" min="0" step="0.01" placeholder="0.00">
+          </label>
+          <label>
+            <span>Bank / cheque reference</span>
+            <input id="confirmedBankReference" maxlength="100" placeholder="Required if bank amount entered">
+          </label>
+          <label>
+            <span>Credit balance</span>
+            <input id="confirmedCreditAmount" type="number" min="0" step="0.01" placeholder="0.00">
+          </label>
+          <label>
+            <span>Received date</span>
+            <input id="confirmedCollectionDate" type="date" required>
+          </label>
+        </div>
+        <p class="user-message" id="collectionConfirmationMessage"></p>
+        <div class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="ghost-button" id="cancelCollectionConfirmationButton" type="button">Cancel</button>
+            <button class="primary-button" type="submit">Confirm and complete</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="order-dialog user-dialog" id="userDialog">
+      <form id="userForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Admin setup</p>
+            <h2>User creation</h2>
+          </div>
+          <button class="ghost-button icon-button" id="closeUserDialogButton" type="button" aria-label="Close">x</button>
+        </div>
+
+        <section class="form-section">
+          <h3>Create staff under department</h3>
+          <div class="form-grid">
+            <label>
+              <span>Staff ID</span>
+              <input id="newStaffId" maxlength="32" placeholder="example: newstaff" required>
+            </label>
+            <label>
+              <span>Password</span>
+              <input id="newStaffPassword" maxlength="32" placeholder="Temporary password" required>
+            </label>
+            <label>
+              <span>Staff name</span>
+              <input id="newStaffName" maxlength="70" placeholder="Staff full name" required>
+            </label>
+            <label>
+              <span>WhatsApp mobile</span>
+              <input id="newStaffPhone" type="tel" maxlength="20" placeholder="10 digit mobile number">
+            </label>
+            <label>
+              <span>Department</span>
+              <select id="newStaffStage"></select>
+            </label>
+            <label>
+              <span>Designation</span>
+              <select id="newStaffRole"></select>
+            </label>
+            <label class="checkbox-field">
+              <span>Admin access</span>
+              <input id="newStaffAdmin" type="checkbox">
+            </label>
+          </div>
+          <div class="department-access-panel">
+            <span>Department access</span>
+            <div class="department-access-grid" id="newStaffDepartmentAccess"></div>
+          </div>
+          <p class="user-message" id="userError"></p>
+        </section>
+
+        <section class="form-section">
+          <h3>Existing users</h3>
+          <label class="search-field">
+            <span>Search users</span>
+            <input id="userSearchInput" placeholder="Name, staff ID, designation, access, mobile">
+          </label>
+          <div class="user-list" id="userList"></div>
+        </section>
+
+        <div class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="ghost-button" id="cancelUserDialogButton" type="button">Close</button>
+            <button class="primary-button" type="submit">Create user</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="order-dialog number-dialog" id="passwordDialog">
+      <form id="passwordForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Security</p>
+            <h2>Change password</h2>
+          </div>
+          <button class="ghost-button icon-button" id="closePasswordDialogButton" type="button" aria-label="Close">x</button>
+        </div>
+        <label>
+          <span>Current password</span>
+          <input id="currentPassword" type="password" maxlength="32" required>
+        </label>
+        <label>
+          <span>New password</span>
+          <input id="newOwnPassword" type="password" maxlength="32" required>
+        </label>
+        <label>
+          <span>Confirm new password</span>
+          <input id="confirmOwnPassword" type="password" maxlength="32" required>
+        </label>
+        <p class="user-message" id="passwordMessage"></p>
+        <div class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="ghost-button" id="cancelPasswordDialogButton" type="button">Cancel</button>
+            <button class="primary-button" type="submit">Update password</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="easyops-assistant is-hidden" id="easyopsAssistant" aria-label="EasyOps help assistant">
+      <button class="assistant-fab" id="assistantFab" type="button" aria-label="Ask EasyOps assistant" aria-expanded="false">
+        <span class="assistant-mark" aria-hidden="true">AI</span>
+      </button>
+      <div class="assistant-panel is-hidden" id="assistantPanel">
+        <div class="assistant-header">
+          <div>
+            <p class="eyebrow">EasyOps assistant</p>
+            <h2>Ask guidelines or rules</h2>
+          </div>
+          <button class="ghost-button icon-button" id="assistantCloseButton" type="button" aria-label="Close assistant">x</button>
+        </div>
+        <div class="assistant-messages" id="assistantMessages"></div>
+        <div class="assistant-suggestions" id="assistantSuggestions">
+          <button type="button" data-assistant-question="What is the workflow?">Workflow</button>
+          <button type="button" data-assistant-question="Who can verify credit collection?">Credit rules</button>
+          <button type="button" data-assistant-question="How to renew official documents?">Documents</button>
+          <button type="button" data-assistant-question="How outsourcing and PO linking works?">Outsourcing</button>
+        </div>
+        <form class="assistant-form" id="assistantForm">
+          <input id="assistantInput" maxlength="240" placeholder="Ask about EasyOps rules">
+          <button class="primary-button" type="submit">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <script src="server-bridge.js?v=20260809-01"></script>
+    <script src="app.js?v=20260809-01"></script>
+  </body>
+</html>
